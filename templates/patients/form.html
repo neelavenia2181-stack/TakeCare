@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block page_title %}{{ action }} Patient{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-3">
+    <a href="{{ url_for('patients_list') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left"></i>
+    </a>
+    <h5 class="fw-bold mb-0">{{ action }} Patient</h5>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.name.label(class="form-label fw-semibold") }}
+                        {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""),
+                        placeholder="e.g. Jane Doe") }}
+                        {% for e in form.name.errors %}
+                        <div class="invalid-feedback">{{ e }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.dob.label(class="form-label fw-semibold") }}
+                        {{ form.dob(class="form-control" + (" is-invalid" if form.dob.errors else "")) }}
+                        {% for e in form.dob.errors %}
+                        <div class="invalid-feedback">{{ e }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.gender.label(class="form-label fw-semibold") }}
+                        {{ form.gender(class="form-select" + (" is-invalid" if form.gender.errors else "")) }}
+                        {% for e in form.gender.errors %}
+                        <div class="invalid-feedback">{{ e }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.contact.label(class="form-label fw-semibold") }}
+                        {{ form.contact(class="form-control", placeholder="Phone or email (optional)") }}
+                    </div>
+
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

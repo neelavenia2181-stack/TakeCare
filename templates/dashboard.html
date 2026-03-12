@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-primary">
+            <div class="stat-value">{{ total_patients }}</div>
+            <div class="stat-label">Total Patients</div>
+            <i class="fa-solid fa-hospital-user stat-icon"></i>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-danger">
+            <div class="stat-value">{{ active_alerts }}</div>
+            <div class="stat-label">Active Alerts</div>
+            <i class="fa-solid fa-triangle-exclamation stat-icon"></i>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-success">
+            <div class="stat-value">{{ vitals_today }}</div>
+            <div class="stat-label">Vitals Today</div>
+            <i class="fa-solid fa-heart-pulse stat-icon"></i>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-warning">
+            <div class="stat-value">{{ critical_patients }}</div>
+            <div class="stat-label">Critical Patients</div>
+            <i class="fa-solid fa-person-dots-from-line stat-icon"></i>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Recent Alerts -->
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fa-solid fa-bell me-2 text-danger"></i>Active Alerts</span>
+                <a href="{{ url_for('alerts_list') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_alerts %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-3">Patient</th>
+                                <th>Message</th>
+                                <th>Time</th>
+                                <th class="pe-3"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alert in recent_alerts %}
+                            <tr>
+                                <td class="ps-3">
+                                    <a href="{{ url_for('patients_detail', patient_id=alert.patient_id) }}"
+                                        class="fw-semibold text-decoration-none">
+                                        {{ alert.patient.name }}
+                                    </a>
+                                </td>
+                                <td>{{ alert.message }}</td>
+                                <td class="text-muted" style="font-size:0.78rem;white-space:nowrap;">
+                                    {{ alert.created_at.strftime('%d %b %H:%M') }}
+                                </td>
+                                <td class="pe-3">
+                                    <form method="POST" action="{{ url_for('alerts_resolve', alert_id=alert.id) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="btn btn-sm btn-outline-success py-0">Resolve</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="fa-solid fa-circle-check fa-2x mb-2 text-success"></i>
+                    <p class="mb-0">No active alerts — all clear!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Patients -->
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fa-solid fa-hospital-user me-2 text-primary"></i>Recent Admissions</span>
+                <a href="{{ url_for('patients_list') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_patients %}
+                <ul class="list-group list-group-flush rounded-0">
+                    {% for p in recent_patients %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-3 py-2">
+                        <div>
+                            <a href="{{ url_for('patients_detail', patient_id=p.id) }}"
+                                class="fw-semibold text-decoration-none d-block">
+                                {{ p.name }}
+                            </a>
+                            <small class="text-muted">{{ p.gender }} · Admitted {{ p.admission_date.strftime('%d %b %Y')
+                                }}</small>
+                        </div>
+                        <span
+                            class="badge {{ 'bg-danger' if p.alerts | selectattr('is_resolved', 'equalto', False) | list else 'bg-success' }}">
+                            {{ 'Alert' if p.alerts | selectattr('is_resolved', 'equalto', False) | list else 'OK' }}
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="fa-solid fa-hospital-user fa-2x mb-2"></i>
+                    <p class="mb-0">No patients yet.</p>
+                    <a href="{{ url_for('patients_add') }}" class="btn btn-sm btn-primary mt-2">Add First Patient</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

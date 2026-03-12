@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block page_title %}Alerts{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0"><i class="fa-solid fa-bell me-2 text-danger"></i>Alerts</h5>
+    <div>
+        <a href="{{ url_for('alerts_list', status='active') }}"
+            class="btn btn-sm {{ 'btn-danger' if status == 'active' else 'btn-outline-danger' }}">
+            Active
+        </a>
+        <a href="{{ url_for('alerts_list', status='resolved') }}"
+            class="btn btn-sm {{ 'btn-secondary' if status == 'resolved' else 'btn-outline-secondary' }}">
+            Resolved
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if alerts %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Patient</th>
+                        <th>Message</th>
+                        <th>Date / Time</th>
+                        <th>Status</th>
+                        <th class="pe-3">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in alerts %}
+                    <tr>
+                        <td class="ps-3">
+                            <a href="{{ url_for('patients_detail', patient_id=a.patient_id) }}"
+                                class="fw-semibold text-decoration-none">
+                                {{ a.patient.name }}
+                            </a>
+                        </td>
+                        <td style="font-size:0.88rem;">{{ a.message }}</td>
+                        <td class="text-muted" style="font-size:0.78rem;white-space:nowrap;">
+                            {{ a.created_at.strftime('%d %b %Y %H:%M') }}
+                        </td>
+                        <td>
+                            <span class="badge {{ 'bg-danger' if not a.is_resolved else 'bg-secondary' }}">
+                                {{ 'Active' if not a.is_resolved else 'Resolved' }}
+                            </span>
+                        </td>
+                        <td class="pe-3">
+                            {% if not a.is_resolved %}
+                            <form method="POST" action="{{ url_for('alerts_resolve', alert_id=a.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn btn-sm btn-outline-success">
+                                    <i class="fa-solid fa-check me-1"></i>Resolve
+                                </button>
+                            </form>
+                            {% else %}
+                            <span class="text-muted small">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-5">
+            {% if status == 'active' %}
+            <i class="fa-solid fa-circle-check fa-2x mb-2 text-success"></i>
+            <p class="mb-0">No active alerts — all is well!</p>
+            {% else %}
+            <i class="fa-solid fa-inbox fa-2x mb-2"></i>
+            <p class="mb-0">No resolved alerts yet.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

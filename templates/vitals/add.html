@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block page_title %}Record Vitals{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-3">
+    <a href="{{ url_for('patients_detail', patient_id=patient.id) }}" class="btn btn-sm btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left"></i>
+    </a>
+    <h5 class="fw-bold mb-0">Record Vitals — {{ patient.name }}</h5>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <!-- Safe range reference -->
+        <div class="alert alert-info d-flex gap-2 align-items-start mb-3">
+            <i class="fa-solid fa-circle-info mt-1"></i>
+            <div style="font-size:0.85rem;">
+                <strong>Normal Ranges:</strong>
+                Heart Rate 50–100 bpm &nbsp;·&nbsp;
+                Systolic BP ≤ 140 mmHg &nbsp;·&nbsp;
+                Diastolic BP ≤ 90 mmHg &nbsp;·&nbsp;
+                Temperature 35–38.5 °C
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.heart_rate.label(class="form-label fw-semibold") }}
+                        <div class="input-group">
+                            {{ form.heart_rate(class="form-control" + (" is-invalid" if form.heart_rate.errors else ""),
+                            placeholder="e.g. 72") }}
+                            <span class="input-group-text text-muted">bpm</span>
+                        </div>
+                        {% for e in form.heart_rate.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor
+                        %}
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            {{ form.blood_pressure_sys.label(class="form-label fw-semibold small") }}
+                            <div class="input-group">
+                                {{ form.blood_pressure_sys(class="form-control", placeholder="e.g. 120") }}
+                                <span class="input-group-text text-muted small">SYS</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            {{ form.blood_pressure_dia.label(class="form-label fw-semibold small") }}
+                            <div class="input-group">
+                                {{ form.blood_pressure_dia(class="form-control", placeholder="e.g. 80") }}
+                                <span class="input-group-text text-muted small">DIA</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.temperature.label(class="form-label fw-semibold") }}
+                        <div class="input-group">
+                            {{ form.temperature(class="form-control" + (" is-invalid" if form.temperature.errors else
+                            ""), placeholder="e.g. 37.0") }}
+                            <span class="input-group-text text-muted">°C</span>
+                        </div>
+                        {% for e in form.temperature.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor
+                        %}
+                    </div>
+
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

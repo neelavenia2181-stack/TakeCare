@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if title %}{{ title }} – TakeCare{% else %}TakeCare{% endif %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 240px;
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --accent: #f72585;
+            --success: #06d6a0;
+            --warning: #ffd166;
+            --danger: #ef476f;
+            --surface: #ffffff;
+            --bg: #f0f2f8;
+            --text-muted: #8b92a9;
+            --sidebar-bg: #1a1f36;
+            --sidebar-text: #c8cde4;
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: #1a1f36;
+            min-height: 100vh;
+        }
+
+        /* ── Sidebar ────────────────────────────────────── */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 1.5rem 1.25rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            text-decoration: none;
+        }
+
+        .sidebar-brand .brand-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: white;
+            margin-right: 0.5rem;
+        }
+
+        .sidebar-brand span {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.02em;
+        }
+
+        .sidebar-label {
+            padding: 1rem 1.25rem 0.35rem;
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 0.65rem 1.25rem;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 500;
+            border-radius: 0;
+            transition: background 0.15s, color 0.15s;
+            gap: 0.75rem;
+        }
+
+        .sidebar-nav a i {
+            width: 18px;
+            text-align: center;
+            font-size: 0.95rem;
+            opacity: 0.7;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background: var(--sidebar-hover);
+            color: #ffffff;
+        }
+
+        .sidebar-nav a.active i,
+        .sidebar-nav a:hover i {
+            opacity: 1;
+        }
+
+        .sidebar-nav a.active {
+            border-left: 3px solid var(--primary);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 1rem 1.25rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar-footer .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-size: 0.85rem;
+            color: var(--sidebar-text);
+        }
+
+        .sidebar-footer .avatar {
+            width: 34px;
+            height: 34px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .sidebar-footer a.logout-btn {
+            display: block;
+            margin-top: 0.65rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.15s;
+        }
+
+        .sidebar-footer a.logout-btn:hover {
+            color: var(--danger);
+        }
+
+        /* ── Main content ────────────────────────────────── */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: var(--surface);
+            padding: 0.9rem 1.75rem;
+            border-bottom: 1px solid #e4e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+        }
+
+        .topbar-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1a1f36;
+        }
+
+        .topbar-badge {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border-radius: 20px;
+            padding: 0.2rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .content-area {
+            padding: 1.75rem;
+            flex: 1;
+        }
+
+        /* ── Cards ───────────────────────────────────────── */
+        .card {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(67, 97, 238, 0.06);
+            background: var(--surface);
+        }
+
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid #f0f2f8;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 1rem 1.25rem;
+        }
+
+        /* ── Stat Cards ──────────────────────────────────── */
+        .stat-card {
+            border-radius: 16px;
+            padding: 1.4rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+            color: white;
+        }
+
+        .stat-card .stat-icon {
+            font-size: 2rem;
+            opacity: 0.25;
+            position: absolute;
+            right: 1.25rem;
+            bottom: 1rem;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.82rem;
+            opacity: 0.85;
+            margin-top: 0.3rem;
+            font-weight: 500;
+        }
+
+        .stat-primary {
+            background: linear-gradient(135deg, #4361ee, #7b6fee);
+        }
+
+        .stat-danger {
+            background: linear-gradient(135deg, #ef476f, #f72585);
+        }
+
+        .stat-success {
+            background: linear-gradient(135deg, #06b6d4, #06d6a0);
+        }
+
+        .stat-warning {
+            background: linear-gradient(135deg, #f9a825, #ffd166);
+        }
+
+        /* ── Badges / Misc ───────────────────────────────── */
+        .badge-admin {
+            background: linear-gradient(135deg, var(--primary), #7b6fee);
+            color: white;
+        }
+
+        .badge-staff {
+            background: #eef2ff;
+            color: var(--primary);
+        }
+
+        /* ── Buttons ─────────────────────────────────────── */
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        /* ── Tables ──────────────────────────────────────── */
+        .table th {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            border-bottom: 2px solid #f0f2f8;
+        }
+
+        .table td {
+            vertical-align: middle;
+            font-size: 0.88rem;
+        }
+
+        /* ── Toast ───────────────────────────────────────── */
+        .toast-container {
+            z-index: 1100;
+        }
+
+        /* ── Mobile ──────────────────────────────────────── */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .mobile-toggle {
+                display: flex !important;
+            }
+        }
+
+        .mobile-toggle {
+            display: none;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- ── Side Bar ─────────────────────────────────────────────────── -->
+    <aside class="sidebar" id="sidebar">
+        <a class="sidebar-brand d-flex align-items-center" href="{{ url_for('dashboard') }}">
+            <span class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></span>
+            <span>TakeCare</span>
+        </a>
+
+        {% if current_user.is_authenticated %}
+        <div class="sidebar-label">Main Menu</div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">
+                <i class="fa-solid fa-gauge-high"></i> Dashboard
+            </a>
+            <a href="{{ url_for('patients_list') }}"
+                class="{{ 'active' if request.endpoint and 'patient' in request.endpoint }}">
+                <i class="fa-solid fa-hospital-user"></i> Patients
+            </a>
+            <a href="{{ url_for('alerts_list') }}"
+                class="{{ 'active' if request.endpoint and 'alert' in request.endpoint }}">
+                <i class="fa-solid fa-bell"></i> Alerts
+                {% set open_alerts = active_alert_count if active_alert_count is defined else 0 %}
+                {% if open_alerts > 0 %}
+                <span class="badge bg-danger ms-auto">{{ open_alerts }}</span>
+                {% endif %}
+            </a>
+        </nav>
+
+        {% if current_user.role == 'admin' %}
+        <div class="sidebar-label">Administration</div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin_users') }}"
+                class="{{ 'active' if request.endpoint and 'admin' in request.endpoint }}">
+                <i class="fa-solid fa-users-gear"></i> Users
+            </a>
+        </nav>
+        {% endif %}
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="avatar">{{ current_user.username[0].upper() }}</div>
+                <div>
+                    <div style="font-weight:600;color:#fff;">{{ current_user.username }}</div>
+                    <div style="font-size:0.72rem;color:var(--text-muted);">
+                        {{ current_user.role | capitalize }}
+                    </div>
+                </div>
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+            </a>
+        </div>
+        {% endif %}
+    </aside>
+
+    <!-- ── Main Wrapper ──────────────────────────────────────────────── -->
+    <div class="main-wrapper">
+        <div class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-sm btn-light mobile-toggle" id="sidebarToggle">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <span class="topbar-title">{% block page_title %}TakeCare{% endblock %}</span>
+            </div>
+            {% if current_user.is_authenticated %}
+            <span class="topbar-badge">
+                <i class="fa-solid fa-shield-halved me-1"></i>{{ current_user.role | capitalize }}
+            </span>
+            {% endif %}
+        </div>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container position-fixed top-0 end-0 p-3">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            {% set bg = 'bg-success' if category == 'success' else ('bg-danger' if category == 'danger' else
+            ('bg-warning text-dark' if category == 'warning' else 'bg-info')) %}
+            <div class="toast align-items-center text-white {{ bg }} border-0 mb-2" role="alert" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body fw-semibold">{{ message }}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                        data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+
+        <main class="content-area">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Toasts
+            document.querySelectorAll('.toast').forEach(el => {
+                new bootstrap.Toast(el, { autohide: true, delay: 5000 }).show();
+            });
+            // Mobile sidebar toggle
+            const toggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            if (toggle) toggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+        });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

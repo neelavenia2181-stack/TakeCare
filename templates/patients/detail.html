@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block page_title %}{{ patient.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-3">
+    <a href="{{ url_for('patients_list') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left"></i>
+    </a>
+    <h5 class="fw-bold mb-0">Patient Detail</h5>
+</div>
+
+<div class="row g-3">
+    <!-- Profile Card -->
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-body text-center py-4">
+                <div class="mb-3"
+                    style="width:72px;height:72px;background:linear-gradient(135deg,#4361ee,#f72585);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:1.8rem;font-weight:700;color:white;">
+                    {{ patient.name[0].upper() }}
+                </div>
+                <h6 class="fw-bold mb-0">{{ patient.name }}</h6>
+                <small class="text-muted">{{ patient.gender }}{% if age %} · {{ age }} yrs{% endif %}</small>
+                {% set open_alerts = patient.alerts | selectattr('is_resolved', 'equalto', False) | list %}
+                <div class="mt-2">
+                    <span class="badge {{ 'bg-danger' if open_alerts else 'bg-success' }} px-3 py-1">
+                        {{ 'Critical' if open_alerts else 'Stable' }}
+                    </span>
+                </div>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted small">Date of Birth</span>
+                    <span class="fw-semibold small">{{ patient.dob.strftime('%d %b %Y') }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted small">Contact</span>
+                    <span class="fw-semibold small">{{ patient.contact or '—' }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span class="text-muted small">Admitted</span>
+                    <span class="fw-semibold small">{{ patient.admission_date.strftime('%d %b %Y') }}</span>
+                </li>
+            </ul>
+            <div class="card-footer bg-transparent d-flex gap-2">
+                <a href="{{ url_for('patients_edit', patient_id=patient.id) }}"
+                    class="btn btn-outline-secondary btn-sm flex-fill">
+                    <i class="fa-solid fa-pencil me-1"></i>Edit
+                </a>
+                <a href="{{ url_for('vitals_add', patient_id=patient.id) }}" class="btn btn-primary btn-sm flex-fill">
+                    <i class="fa-solid fa-heart-pulse me-1"></i>Add Vitals
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <!-- Vitals History -->
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between">
+                <span><i class="fa-solid fa-chart-line me-2 text-success"></i>Vitals History</span>
+                <a href="{{ url_for('vitals_add', patient_id=patient.id) }}" class="btn btn-sm btn-outline-success">
+                    <i class="fa-solid fa-plus me-1"></i>Record
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if vitals %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-3">Time</th>
+                                <th>HR <small class="text-muted">(bpm)</small></th>
+                                <th>BP <small class="text-muted">(mmHg)</small></th>
+                                <th>Temp <small class="text-muted">(°C)</small></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for v in vitals %}
+                            <tr>
+                                <td class="ps-3 text-muted" style="font-size:0.78rem;">
+                                    {{ v.recorded_at.strftime('%d %b %H:%M') }}
+                                </td>
+                                <td>
+                                    {% if v.heart_rate %}
+                                    <span
+                                        class="{{ 'text-danger fw-bold' if v.heart_rate < 50 or v.heart_rate > 120 else '' }}">
+                                        {{ v.heart_rate }}
+                                    </span>
+                                    {% else %}—{% endif %}
+                                </td>
+                                <td>
+                                    {% if v.blood_pressure_sys and v.blood_pressure_dia %}
+                                    <span class="{{ 'text-danger fw-bold' if v.blood_pressure_sys > 140 else '' }}">
+                                        {{ v.blood_pressure_sys }}/{{ v.blood_pressure_dia }}
+                                    </span>
+                                    {% else %}—{% endif %}
+                                </td>
+                                <td>
+                                    {% if v.temperature %}
+                                    <span
+                                        class="{{ 'text-danger fw-bold' if v.temperature > 38.5 or v.temperature < 35 else '' }}">
+                                        {{ v.temperature }}
+                                    </span>
+                                    {% else %}—{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fa-solid fa-heart-pulse fa-2x mb-2"></i>
+                    <p class="mb-1 small">No vitals recorded yet.</p>
+                    <a href="{{ url_for('vitals_add', patient_id=patient.id) }}"
+                        class="btn btn-sm btn-primary mt-1">Record Vitals</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Alert History -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fa-solid fa-bell me-2 text-danger"></i>Alert History
+            </div>
+            <div class="card-body p-0">
+                {% if alerts %}
+                <ul class="list-group list-group-flush">
+                    {% for a in alerts %}
+                    <li class="list-group-item d-flex justify-content-between align-items-start py-2 px-3">
+                        <div>
+                            <span class="badge {{ 'bg-secondary' if a.is_resolved else 'bg-danger' }} me-2">
+                                {{ 'Resolved' if a.is_resolved else 'Active' }}
+                            </span>
+                            <span style="font-size:0.86rem;">{{ a.message }}</span>
+                            <div class="text-muted" style="font-size:0.75rem;">{{ a.created_at.strftime('%d %b %Y
+                                %H:%M') }}</div>
+                        </div>
+                        {% if not a.is_resolved %}
+                        <form method="POST" action="{{ url_for('alerts_resolve', alert_id=a.id) }}" class="ms-2">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-sm btn-outline-success py-0">Resolve</button>
+                        </form>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fa-solid fa-circle-check fa-2x mb-2 text-success"></i>
+                    <p class="mb-0 small">No alerts for this patient.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
