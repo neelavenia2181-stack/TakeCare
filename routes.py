@@ -4,7 +4,7 @@ from flask import render_template, url_for, flash, redirect, request, abort
 from flask_login import login_user, current_user, logout_user, login_required
 from extensions import db, bcrypt
 from models import User, Patient, Vital, Alert
-from forms import LoginForm, PatientForm, VitalForm, UserForm
+from forms import LoginForm, RegistrationForm, PatientForm, VitalForm, UserForm, UpdateUserForm
 
 # ─── RBAC decorator ──────────────────────────────────────────────────────────
 
@@ -49,15 +49,30 @@ def init_routes(app):
 
     # ─── Auth ────────────────────────────────────────────────────────────────
 
+    @app.route("/register", methods=['GET', 'POST'])
+    def register():
+        if current_user.is_authenticated:
+            return redirect(url_for('dashboard'))
+        form = RegistrationForm()
+        if form.validate_on_submit():
+            hashed_password = bcrypt.generate_password_hash(form.password.data).decode('utf-8')
+            user = User(username=form.username.data, email=form.email.data, password_hash=hashed_password)
+            db.session.add(user)
+            db.session.commit()
+            flash('Your account has been created! You are now able to log in', 'success')
+            return redirect(url_for('login'))
+        return render_template('register.html', title='Register', form=form)
+
     @app.route("/login", methods=['GET', 'POST'])
     def login():
         if current_user.is_authenticated:
             return redirect(url_for('dashboard'))
         form = LoginForm()
         if form.validate_on_submit():
-            user = User.query.filter_by(username=form.username.data).first()
+            # Search by username OR email
+            user = User.query.filter((User.username == form.username.data) | (User.email == form.username.data)).first()
             if user and bcrypt.check_password_hash(user.password_hash, form.password.data):
-                login_user(user, remember=True)
+                login_user(user, remember=form.remember.data)
                 flash('Login successful!', 'success')
                 next_page = request.args.get('next')
                 return redirect(next_page) if next_page else redirect(url_for('dashboard'))
@@ -221,7 +236,8 @@ def init_routes(app):
     def admin_users():
         users = User.query.order_by(User.username).all()
         form = UserForm()
-        return render_template('admin/users.html', title='User Management', users=users, form=form)
+        update_form = UpdateUserForm()
+        return render_template('admin/users.html', title='User Management', users=users, form=form, update_form=update_form)
 
     @app.route("/admin/users/add", methods=['POST'])
     @login_required
@@ -238,6 +254,30 @@ def init_routes(app):
                 db.session.add(u)
                 db.session.commit()
                 flash(f'User "{u.username}" created as {u.role}.', 'success')
+        else:
+            for field, errors in form.errors.items():
+                for err in errors:
+                    flash(f'{err}', 'danger')
+        return redirect(url_for('admin_users'))
+
+    @app.route("/admin/users/<int:user_id>/edit", methods=['POST'])
+    @login_required
+    @admin_required
+    def admin_users_edit(user_id):
+        u = User.query.get_or_404(user_id)
+        form = UpdateUserForm()
+        if form.validate_on_submit():
+            # Check if username is already taken by another user
+            existing = User.query.filter_by(username=form.username.data).first()
+            if existing and existing.id != u.id:
+                flash(f'Username "{form.username.data}" already exists.', 'danger')
+            else:
+                u.username = form.username.data
+                u.role = form.role.data
+                if form.password.data:
+                    u.password_hash = bcrypt.generate_password_hash(form.password.data).decode('utf-8')
+                db.session.commit()
+                flash(f'User "{u.username}" updated.', 'success')
         else:
             for field, errors in form.errors.items():
                 for err in errors:

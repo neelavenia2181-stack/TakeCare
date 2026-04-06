@@ -1,0 +1,192 @@
+:root {
+    --primary-color: #4361ee;
+    --primary-hover: #3a56d4;
+    --accent-color: #f72585;
+    --text-color: #1a1f36;
+    --glass-bg: rgba(255, 255, 255, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.3);
+}
+
+body.login-page {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: url('../img/login-bg.png') no-repeat center center fixed;
+    background-size: cover;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+    margin: auto;
+    /* Enable centering within flex container */
+    z-index: 10;
+}
+
+.login-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    animation: slideUp 0.8s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.brand-wrapper {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.brand-logo {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    box-shadow: 0 8px 16px rgba(67, 97, 238, 0.3);
+}
+
+.brand-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-color);
+    letter-spacing: -0.5px;
+}
+
+.login-title {
+    font-size: 1.1rem;
+    color: #64748b;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.form-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.form-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.input-icon-wrapper {
+    position: relative;
+}
+
+.input-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    transition: color 0.3s;
+}
+
+.form-control {
+    background: rgba(255, 255, 255, 0.5) !important;
+    border: 2px solid transparent !important;
+    border-radius: 12px !important;
+    padding: 12px 16px 12px 48px !important;
+    font-size: 0.95rem !important;
+    color: var(--text-color) !important;
+    transition: all 0.3s !important;
+}
+
+.form-control:focus {
+    background: white !important;
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1) !important;
+    outline: none !important;
+}
+
+.form-control:focus+.input-icon {
+    color: var(--primary-color);
+}
+
+.btn-login {
+    width: 100%;
+    padding: 14px;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 10px;
+    box-shadow: 0 4px 12px rgba(67, 97, 238, 0.2);
+}
+
+.btn-login:hover {
+    background: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(67, 97, 238, 0.3);
+}
+
+.btn-login:active {
+    transform: translateY(0);
+}
+
+.demo-creds {
+    margin-top: 25px;
+    padding: 15px;
+    background: rgba(67, 97, 238, 0.05);
+    border-radius: 12px;
+    border: 1px dashed rgba(67, 97, 238, 0.3);
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+.demo-creds code {
+    background: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.invalid-feedback {
+    font-size: 0.8rem;
+    color: #ef476f;
+    margin-top: 5px;
+    display: block;
+}
+
+.is-invalid {
+    border-color: #ef476f !important;
+}
+
+/* Transitions */
+* {
+    transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+}

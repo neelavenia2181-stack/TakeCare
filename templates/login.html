@@ -1,52 +1,83 @@
 {% extends "base.html" %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+
+{% block body_class %}login-page{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-4">
-        <div class="card shadow-sm mt-5">
-            <div class="card-body p-4">
-                <h3 class="card-title text-center mb-4">Login</h3>
-                <form method="POST" action="">
-                    {{ form.hidden_tag() }}
 
-                    <div class="mb-3">
-                        {{ form.username.label(class="form-label") }}
-                        {% if form.username.errors %}
-                        {{ form.username(class="form-control is-invalid") }}
-                        <div class="invalid-feedback">
-                            {% for error in form.username.errors %}
-                            <span>{{ error }}</span>
-                            {% endfor %}
-                        </div>
-                        {% else %}
-                        {{ form.username(class="form-control", placeholder="Username") }}
-                        {% endif %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="brand-wrapper">
+            <div class="brand-logo">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+            <div class="brand-name">TakeCare</div>
+        </div>
+
+        <h2 class="login-title">Sign in to your account</h2>
+
+        <form method="POST" action="">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.username.label(class="form-label") }}
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-user input-icon"></i>
+                    {% if form.username.errors %}
+                    {{ form.username(class="form-control is-invalid") }}
+                    <div class="invalid-feedback">
+                        {% for error in form.username.errors %}
+                        <span>{{ error }}</span>
+                        {% endfor %}
                     </div>
-
-                    <div class="mb-3">
-                        {{ form.password.label(class="form-label") }}
-                        {% if form.password.errors %}
-                        {{ form.password(class="form-control is-invalid") }}
-                        <div class="invalid-feedback">
-                            {% for error in form.password.errors %}
-                            <span>{{ error }}</span>
-                            {% endfor %}
-                        </div>
-                        {% else %}
-                        {{ form.password(class="form-control", placeholder="Password") }}
-                        {% endif %}
-                    </div>
-
-                    <div class="d-grid mt-4">
-                        {{ form.submit(class="btn btn-primary btn-block") }}
-                    </div>
-                </form>
-
-                <div class="alert alert-info mt-4 mb-0 text-center" role="alert">
-                    <strong>Demo Credentials:</strong><br>
-                    Username: <code>admin</code><br>
-                    Password: <code>admin</code>
+                    {% else %}
+                    {{ form.username(class="form-control", placeholder="Username or Email") }}
+                    {% endif %}
                 </div>
             </div>
+
+            <div class="form-group">
+                {{ form.password.label(class="form-label") }}
+                <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    {% if form.password.errors %}
+                    {{ form.password(class="form-control is-invalid") }}
+                    <div class="invalid-feedback">
+                        {% for error in form.password.errors %}
+                        <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    {{ form.password(class="form-control", placeholder="Password") }}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div class="form-check">
+                    {{ form.remember(class="form-check-input") }}
+                    {{ form.remember.label(class="form-check-label", style="font-size: 0.85rem; color: #64748b;") }}
+                </div>
+                <div class="forgot-password">
+                    <a href="#"
+                        style="font-size: 0.85rem; color: var(--primary-color); text-decoration: none; font-weight: 600;">Forgot
+                        Password?</a>
+                </div>
+            </div>
+
+            <div class="d-grid mt-4">
+                <button type="submit" class="btn-login">
+                    Login
+                </button>
+            </div>
+        </form>
+
+        <div class="demo-creds mt-4">
+            Don't have an account? <a href="{{ url_for('register') }}"
+                style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Sign Up</a>
         </div>
     </div>
 </div>

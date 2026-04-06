@@ -37,19 +37,68 @@
                             </span>
                         </td>
                         <td class="pe-3">
-                            {% if u.id != current_user.id %}
-                            <form method="POST" action="{{ url_for('admin_users_delete', user_id=u.id) }}"
-                                onsubmit="return confirm('Delete user {{ u.username }}?')">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <button class="btn btn-sm btn-outline-danger">
-                                    <i class="fa-solid fa-trash"></i>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                                    data-bs-target="#editUserModal{{ u.id }}">
+                                    <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
-                            </form>
-                            {% else %}
-                            <span class="text-muted small">—</span>
-                            {% endif %}
+                                {% if u.id != current_user.id %}
+                                <form method="POST" action="{{ url_for('admin_users_delete', user_id=u.id) }}"
+                                    onsubmit="return confirm('Delete user {{ u.username }}?')">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-sm btn-outline-danger">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                                {% else %}
+                                <span class="text-muted small align-self-center">—</span>
+                                {% endif %}
+                            </div>
                         </td>
                     </tr>
+
+                    <!-- Edit User Modal -->
+                    <div class="modal fade" id="editUserModal{{ u.id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-pen me-2"></i>Edit User:
+                                        {{ u.username }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <form method="POST" action="{{ url_for('admin_users_edit', user_id=u.id) }}" novalidate>
+                                    {{ update_form.hidden_tag() }}
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            {{ update_form.username.label(class="form-label fw-semibold") }}
+                                            <input type="text" name="username" class="form-control"
+                                                value="{{ u.username }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            {{ update_form.password.label(class="form-label fw-semibold") }}
+                                            {{ update_form.password(class="form-control") }}
+                                        </div>
+                                        <div class="mb-3">
+                                            {{ update_form.confirm_password.label(class="form-label fw-semibold") }}
+                                            {{ update_form.confirm_password(class="form-control") }}
+                                        </div>
+                                        <div class="mb-3">
+                                            {{ update_form.role.label(class="form-label fw-semibold") }}
+                                            <select name="role" class="form-select">
+                                                <option value="staff" {{ 'selected' if u.role=='staff' }}>Staff</option>
+                                                <option value="admin" {{ 'selected' if u.role=='admin' }}>Admin</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary"
+                                            data-bs-dismiss="modal">Cancel</button>
+                                        {{ update_form.submit(class="btn btn-primary") }}
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
                     {% endfor %}
                 </tbody>
             </table>

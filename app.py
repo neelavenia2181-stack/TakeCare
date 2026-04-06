@@ -1,6 +1,6 @@
 import os
 from flask import Flask
-from extensions import db, login_manager, bcrypt
+from extensions import db, login_manager, bcrypt, csrf
 from routes import init_routes
 
 def create_app():
@@ -16,6 +16,7 @@ def create_app():
     db.init_app(app)
     login_manager.init_app(app)
     bcrypt.init_app(app)
+    csrf.init_app(app)
     
     login_manager.login_view = 'login'
     login_manager.login_message_category = 'info'

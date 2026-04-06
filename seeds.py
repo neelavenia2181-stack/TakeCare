@@ -11,7 +11,7 @@ with app.app_context():
     admin_user = User.query.filter_by(username='admin').first()
     if not admin_user:
         hashed_password = bcrypt.generate_password_hash('admin').decode('utf-8')
-        admin = User(username='admin', password_hash=hashed_password, role='admin')
+        admin = User(username='admin', email='admin@takecare.com', password_hash=hashed_password, role='admin')
         db.session.add(admin)
         db.session.commit()
         print("Admin user created with username 'admin' and password 'admin'")
